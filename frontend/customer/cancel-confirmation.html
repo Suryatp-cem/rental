@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation Confirmed - RentWheels</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .confirmation-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .confirmation-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .confirmation-header i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .confirmation-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+
+        .confirmation-body {
+            padding: 2rem;
+        }
+
+        .success-box {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .success-box i {
+            font-size: 2.5rem;
+            color: #10b981;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-box h3 {
+            margin: 0;
+            color: #059669;
+        }
+
+        .details-section {
+            margin: 1.5rem 0;
+        }
+
+        .details-section h3 {
+            color: #374151;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+        }
+
+        .detail-row span:first-child {
+            color: #6b7280;
+        }
+
+        .detail-row span:last-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .refund-box {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .refund-box .label {
+            color: #b45309;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .refund-box .amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #d97706;
+        }
+
+        .refund-box .status {
+            display: inline-block;
+            background: #f59e0b;
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .note-box {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="confirmation-container">
+        <div class="confirmation-header">
+            <i class="fas fa-check-circle"></i>
+            <h1>Booking Cancelled Successfully</h1>
+            <p>Your cancellation request has been processed</p>
+        </div>
+
+        <div class="confirmation-body">
+            <div class="success-box">
+                <i class="fas fa-check"></i>
+                <h3>Cancellation Confirmed</h3>
+            </div>
+
+            <div class="details-section">
+                <h3>Cancellation Details</h3>
+                <div class="detail-row">
+                    <span>Booking ID</span>
+                    <span id="bookingId">#--</span>
+                </div>
+                <div class="detail-row">
+                    <span>Cancellation Reason</span>
+                    <span id="cancelReason">--</span>
+                </div>
+                <div class="detail-row">
+                    <span>Cancelled On</span>
+                    <span id="cancelledDate">--</span>
+                </div>
+            </div>
+
+            <div class="refund-box">
+                <div class="label">Refund Amount</div>
+                <div class="amount" id="refundAmount">₹0</div>
+                <div class="status" id="refundStatus">Pending</div>
+            </div>
+
+            <div class="note-box">
+                <i class="fas fa-info-circle"></i>
+                <p>The refund will be processed within 5-7 business days to your original payment method. Please note that the refund amount is based on our cancellation policy.</p>
+            </div>
+
+            <div class="btn-group">
+                <a href="../dashboard.html" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Back to Dashboard
+                </a>
+                <a href="../index.html" class="btn btn-secondary">
+                    <i class="fas fa-car"></i> Browse Vehicles
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('id');
+        const refundAmount = urlParams.get('refund') || 0;
+        const cancelReason = urlParams.get('reason') || 'Not specified';
+
+        // Display details
+        document.getElementById('bookingId').textContent = `#${bookingId || '--'}`;
+        document.getElementById('cancelReason').textContent = cancelReason;
+        document.getElementById('cancelledDate').textContent = new Date().toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('refundAmount').textContent = `₹${parseFloat(refundAmount).toFixed(2)}`;
+    </script>
+</body>
+
+</html>

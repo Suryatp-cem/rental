@@ -1,0 +1,2 @@
+ALTER TABLE bookings
+ADD COLUMN overdue_email_sent BOOLEAN DEFAULT FALSE;

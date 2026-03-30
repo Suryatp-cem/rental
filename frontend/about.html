@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .about-hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        .about-content {
+            padding: 4rem 0;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .about-text h2 {
+            font-size: 2rem;
+            color: #1e3a8a;
+            margin-bottom: 1rem;
+        }
+        .about-text p {
+            color: var(--gray-600);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .stat-box {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .stat-label {
+            color: var(--gray-600);
+        }
+        .team-section {
+            padding: 4rem 0;
+            background: #f9fafb;
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .team-member {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .team-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        .team-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        .team-role {
+            color: var(--gray-600);
+        }
+        @media (max-width: 768px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div class="container">
+            <nav class="navbar" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                    <span style="font-size: 1.5rem; font-weight: 700; color: #1e3a8a;">RentWheels</span>
+                </a>
+                <ul style="display: flex; list-style: none; gap: 2rem; margin: 0; padding: 0;">
+                    <li><a href="index.html" style="text-decoration: none; color: #374151; font-weight: 500;">Home</a></li>
+                    <li><a href="about.html" style="text-decoration: none; color: #1e3a8a; font-weight: 500;">About Us</a></li>
+                    <li><a href="contact.html" style="text-decoration: none; color: #374151; font-weight: 500;">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="about-hero">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; font-weight: 700;">About RentWheels</h1>
+            <p style="font-size: 1.25rem; opacity: 0.9;">Your trusted partner for premium vehicle rentals</p>
+        </div>
+    </section>
+
+    <!-- About Content -->
+    <section class="about-content">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2>Who We Are</h2>
+                    <p>
+                        RentWheels is a leading vehicle rental company committed to providing reliable, 
+                        affordable, and convenient transportation solutions across India. Since our inception, 
+                        we have served thousands of happy customers with our diverse fleet of vehicles.
+                    </p>
+                    <p>
+                        We believe in making travel easy and accessible for everyone. Whether you need 
+                        a car for business travel, a bike for a weekend adventure, or an SUV for a 
+                        family trip, we have the perfect vehicle for you.
+                    </p>
+                    <p>
+                        Our commitment to quality service, transparent pricing, and customer satisfaction 
+                        has made us one of the most trusted names in the vehicle rental industry.
+                    </p>
+                </div>
+                <div>
+                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&h=400&fit=crop" alt="About RentWheels" style="width: 100%; border-radius: 1rem; box-shadow: var(--shadow-lg);">
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number">5000+</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">Vehicles</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">10+</div>
+                    <div class="stat-label">Cities</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Vision -->
+    <section style="padding: 4rem 0; background: #f9fafb;">
+        <div class="container">
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <div class="card">
+                    <h3 style="color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-bullseye"></i> Our Mission</h3>
+                    <p style="color: var(--gray-600); line-height: 1.8;">
+                        To provide seamless, affordable, and reliable vehicle rental services that empower 
+                        people to travel freely. We strive to exceed customer expectations through 
+                        innovation, transparency, and exceptional service.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3 style="color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-eye"></i> Our Vision</h3>
+                    <p style="color: var(--gray-600); line-height: 1.8;">
+                        To become India's most trusted vehicle rental company by delivering 
+                        outstanding customer experiences and expanding our reach to every city 
+                        and town in the country.
+                    </p>
+                </div>
+                <div class="card">
+                    <h3 style="color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-heart"></i> Our Values</h3>
+                    <p style="color: var(--gray-600); line-height: 1.8;">
+                        Customer First | Transparency | Quality | Innovation | 
+                        Trust | Excellence
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section style="padding: 4rem 0;">
+        <div class="container">
+            <h2 class="text-center" style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem;">Why Choose RentWheels?</h2>
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                <div class="card text-center">
+                    <div style="font-size: 2.5rem; color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Fully Insured</h3>
+                    <p style="color: var(--gray-600);">All vehicles are fully insured for your safety and peace of mind</p>
+                </div>
+                <div class="card text-center">
+                    <div style="font-size: 2.5rem; color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-clock"></i></div>
+                    <h3>24/7 Support</h3>
+                    <p style="color: var(--gray-600);">Round-the-clock customer support for any assistance you need</p>
+                </div>
+                <div class="card text-center">
+                    <div style="font-size: 2.5rem; color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-check-circle"></i></div>
+                    <h3>Well Maintained</h3>
+                    <p style="color: var(--gray-600);">Regular servicing and maintenance to ensure safe driving</p>
+                </div>
+                <div class="card text-center">
+                    <div style="font-size: 2.5rem; color: #1e3a8a; margin-bottom: 1rem;"><i class="fas fa-tags"></i></div>
+                    <h3>Best Prices</h3>
+                    <p style="color: var(--gray-600);">Competitive pricing with no hidden charges</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 RentWheels. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

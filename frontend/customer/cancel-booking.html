@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Booking - RentWheels</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .cancel-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .cancel-header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .cancel-header i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .cancel-header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .cancel-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+
+        .cancel-body {
+            padding: 2rem;
+        }
+
+        .booking-details {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .booking-details h3 {
+            margin: 0 0 1rem;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row span:first-child {
+            color: #6b7280;
+        }
+
+        .detail-row span:last-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .form-group label .required {
+            color: #dc2626;
+        }
+
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .refund-calculator {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .refund-calculator h4 {
+            margin: 0 0 1rem;
+            color: #059669;
+        }
+
+        .refund-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .refund-row .amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .refund-note {
+            font-size: 0.875rem;
+            color: #047857;
+            margin-top: 0.5rem;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .warning-box p {
+            margin: 0;
+            color: #b45309;
+            font-size: 0.875rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-danger:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #b91c1c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cancel-container">
+        <div class="cancel-header">
+            <i class="fas fa-times-circle"></i>
+            <h1>Cancel Booking</h1>
+            <p>Please review your booking details before cancellation</p>
+        </div>
+
+        <div class="cancel-body" id="cancelBody">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading booking details...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // Get booking ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('id');
+
+        let bookingData = null;
+
+        // Format date
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Calculate refund based on timing
+        function calculateRefund(pickupDate, advancePaid) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const pickup = new Date(pickupDate);
+            pickup.setHours(0, 0, 0, 0);
+            
+            const daysDiff = Math.floor((pickup - today) / (1000 * 60 * 60 * 24));
+            const advance = parseFloat(advancePaid) || 0;
+            
+            let refundAmount = 0;
+            let refundNote = '';
+            let refundPercentage = 0;
+            
+            if (daysDiff > 0) {
+                // Cancellation before pickup date - Full refund
+                refundAmount = advance;
+                refundPercentage = 100;
+                refundNote = `Cancelling ${daysDiff} day(s) before pickup - Full refund`;
+            } else if (daysDiff === 0) {
+                // Cancellation on pickup date - 50% refund
+                refundAmount = advance * 0.5;
+                refundPercentage = 50;
+                refundNote = 'Cancelling on pickup date - 50% refund';
+            } else {
+                // Cancellation after pickup date - No refund
+                refundAmount = 0;
+                refundPercentage = 0;
+                refundNote = 'Cancelling after pickup date - No refund';
+            }
+            
+            return { refundAmount, refundPercentage, refundNote, daysDiff };
+        }
+
+        // Load booking details
+        async function loadBookingDetails() {
+            const user = JSON.parse(localStorage.getItem('rentwheels_user'));
+            if (!user || !bookingId) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/bookings/user/${user.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('rentwheels_token')}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch bookings');
+                }
+
+                const bookings = await response.json();
+                bookingData = bookings.find(b => b.id == bookingId);
+
+                if (!bookingData) {
+                    document.getElementById('cancelBody').innerHTML = `
+                        <div class="error-message">Booking not found</div>
+                        <a href="../dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+                    `;
+                    return;
+                }
+
+                if (bookingData.status === 'CANCELLED') {
+                    document.getElementById('cancelBody').innerHTML = `
+                        <div class="error-message">This booking is already cancelled</div>
+                        <a href="../dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+                    `;
+                    return;
+                }
+
+                if (bookingData.status === 'COMPLETED') {
+                    document.getElementById('cancelBody').innerHTML = `
+                        <div class="error-message">Cannot cancel a completed booking</div>
+                        <a href="../dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+                    `;
+                    return;
+                }
+
+                renderCancellationForm();
+            } catch (error) {
+                console.error('Error loading booking:', error);
+                document.getElementById('cancelBody').innerHTML = `
+                    <div class="error-message">Error loading booking details. Please try again.</div>
+                    <a href="../dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+                `;
+            }
+        }
+
+        // Render the cancellation form
+        function renderCancellationForm() {
+            const refund = calculateRefund(bookingData.pickupDate, bookingData.advancePaid);
+            
+            document.getElementById('cancelBody').innerHTML = `
+                <div class="booking-details">
+                    <h3><i class="fas fa-car"></i> Booking Details</h3>
+                    <div class="detail-row">
+                        <span>Booking ID</span>
+                        <span>#${bookingData.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Vehicle</span>
+                        <span>${bookingData.vehicle_name || 'N/A'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Booking Date</span>
+                        <span>${formatDate(bookingData.created_at)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Rent Start Date</span>
+                        <span>${formatDate(bookingData.pickupDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Rent End Date</span>
+                        <span>${formatDate(bookingData.returnDate)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Advance Paid (Security Deposit)</span>
+                        <span>₹${bookingData.advancePaid || 0}</span>
+                    </div>
+                </div>
+
+                <div class="refund-calculator">
+                    <h4><i class="fas fa-money-bill-wave"></i> Refund Calculation</h4>
+                    <div class="refund-row">
+                        <span>Refund Amount:</span>
+                        <span class="amount">₹${refund.refundAmount.toFixed(2)}</span>
+                    </div>
+                    <p class="refund-note">${refund.refundNote}</p>
+                </div>
+
+                <form id="cancelForm">
+                    <div class="form-group">
+                        <label>Cancellation Reason <span class="required">*</span></label>
+                        <select id="cancellationReason" required>
+                            <option value="">Select a reason</option>
+                            <option value="Change of plans">Change of plans</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Price issue">Price issue</option>
+                            <option value="Found better option">Found better option</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Comments (Optional)</label>
+                        <textarea id="comments" rows="3" placeholder="Any additional details..."></textarea>
+                    </div>
+
+                    <div class="warning-box">
+                        <p><i class="fas fa-exclamation-triangle"></i> <strong>Warning:</strong> Once you confirm cancellation, this action cannot be undone. The refund amount will be processed according to the policy.</p>
+                    </div>
+
+                    <div id="errorMsg" style="display:none;" class="error-message"></div>
+
+                    <div class="btn-group">
+                        <a href="../dashboard.html" class="btn btn-secondary">Back to Dashboard</a>
+                        <button type="submit" class="btn btn-danger" id="confirmBtn">
+                            <i class="fas fa-times"></i> Confirm Cancellation
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            // Add form submission handler
+            document.getElementById('cancelForm').addEventListener('submit', handleCancellation);
+        }
+
+        // Handle cancellation submission
+        async function handleCancellation(e) {
+            e.preventDefault();
+            
+            const reason = document.getElementById('cancellationReason').value;
+            const comments = document.getElementById('comments').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            if (!reason) {
+                errorMsg.textContent = 'Please select a cancellation reason';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+                return;
+            }
+
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            errorMsg.style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/cancellations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('rentwheels_token')}`
+                    },
+                    body: JSON.stringify({
+                        bookingId: bookingId,
+                        cancellationReason: reason,
+                        comments: comments
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to cancel booking');
+                }
+
+                // Redirect to confirmation page
+                window.location.href = `cancel-confirmation.html?id=${bookingId}&refund=${result.refundAmount}&reason=${encodeURIComponent(reason)}`;
+            } catch (error) {
+                console.error('Cancellation error:', error);
+                errorMsg.textContent = error.message;
+                errorMsg.style.display = 'block';
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-times"></i> Confirm Cancellation';
+            }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadBookingDetails);
+    </script>
+</body>
+
+</html>

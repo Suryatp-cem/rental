@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Vehicles - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .browse-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .browse-sidebar {
+            width: 300px;
+            background: white;
+            padding: 1.5rem;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-section h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-500);
+            margin-bottom: 0.75rem;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .filter-option:hover {
+            background: var(--gray-100);
+        }
+
+        .filter-option input {
+            accent-color: #1e3a8a;
+        }
+
+        .filter-option label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .price-range {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .price-range input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+        }
+
+        .browse-main {
+            flex: 1;
+            margin-left: 300px;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        .browse-topbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .browse-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .browse-logo-icon {
+            width: 35px;
+            height: 35px;
+            background: #1e3a8a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .browse-search {
+            flex: 1;
+            display: flex;
+            gap: 0.5rem;
+            max-width: 600px;
+        }
+
+        .browse-search input {
+            flex: 1;
+            padding: 0.625rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            outline: none;
+        }
+
+        .browse-search input:focus {
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        .browse-search button {
+            padding: 0.625rem 1.25rem;
+            background: #1e3a8a;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar-user a {
+            color: var(--gray-600);
+            text-decoration: none;
+            padding: 0.5rem;
+        }
+
+        .topbar-user a:hover {
+            color: #1e3a8a;
+        }
+
+        .browse-content {
+            padding: 1.5rem 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-count {
+            color: var(--gray-600);
+        }
+
+        .results-count strong {
+            color: var(--gray-900);
+        }
+
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sort-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            background: white;
+            cursor: pointer;
+        }
+
+        .view-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .view-btn {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--gray-300);
+            background: white;
+            cursor: pointer;
+        }
+
+        .view-btn:first-child {
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+
+        .view-btn:last-child {
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .view-btn.active {
+            background: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+        }
+
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .vehicle-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .vehicle-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .vehicle-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+
+        .vehicle-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .vehicle-badge.available {
+            color: #10b981;
+        }
+
+        .vehicle-badge.rented {
+            color: #ef4444;
+        }
+
+        .vehicle-rating-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .vehicle-rating-badge i {
+            color: #f59e0b;
+        }
+
+        .vehicle-body {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vehicle-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .vehicle-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+        }
+
+        .vehicle-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .vehicle-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+
+        .vehicle-price span {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--gray-500);
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .vehicle-actions .btn {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 1024px) {
+            .browse-sidebar {
+                display: none;
+            }
+
+            .browse-main {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .browse-search {
+                flex-direction: column;
+            }
+
+            .browse-topbar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="browse-layout">
+        <!-- Sidebar Filters -->
+        <aside class="browse-sidebar">
+            <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-filter"></i> Filters</h3>
+
+            <div class="filter-section">
+                <h4>Rental Dates</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label style="font-size: 0.75rem; color: var(--gray-500);">Pickup Date</label>
+                        <input type="date" id="filter-pickup" class="form-control" onchange="applyFilters()"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius);">
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 0.75rem; color: var(--gray-500);">Return Date</label>
+                        <input type="date" id="filter-return" class="form-control" onchange="applyFilters()"
+                            style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Pickup Location</h4>
+                <select id="filter-pickup-location" onchange="applyFilters()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius);">
+                    <option value="">All Locations</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+            </div>
+
+            <div class="filter-section">
+                <h4>Drop-off Location</h4>
+                <select id="filter-dropoff-location" onchange="applyFilters()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius);">
+                    <option value="">All Locations</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+            </div>
+
+            <div class="filter-section">
+                <h4>Vehicle Type</h4>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-car" value="CAR" onchange="applyFilters()">
+                    <label for="filter-car"><i class="fas fa-car"></i> Car</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-bike" value="BIKE" onchange="applyFilters()">
+                    <label for="filter-bike"><i class="fas fa-motorcycle"></i> Bike</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-suv" value="SUV" onchange="applyFilters()">
+                    <label for="filter-suv"><i class="fas fa-truck"></i> SUV</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-van" value="VAN" onchange="applyFilters()">
+                    <label for="filter-van"><i class="fas fa-shuttle-van"></i> Van</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-truck" value="TRUCK" onchange="applyFilters()">
+                    <label for="filter-truck"><i class="fas fa-truck"></i> Truck</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Fuel Type</h4>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-petrol" value="PETROL" onchange="applyFilters()">
+                    <label for="filter-petrol"><i class="fas fa-gas-pump"></i> Petrol</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-diesel" value="DIESEL" onchange="applyFilters()">
+                    <label for="filter-diesel"><i class="fas fa-gas-pump"></i> Diesel</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-electric" value="ELECTRIC" onchange="applyFilters()">
+                    <label for="filter-electric"><i class="fas fa-bolt"></i> Electric</label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-cng" value="CNG" onchange="applyFilters()">
+                    <label for="filter-cng"><i class="fas fa-leaf"></i> CNG</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Price Range (Rs/day)</h4>
+                <div class="price-range">
+                    <input type="number" id="min-price" placeholder="Min" onchange="applyFilters()">
+                    <span>-</span>
+                    <input type="number" id="max-price" placeholder="Max" onchange="applyFilters()">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4>Destination</h4>
+                <select id="filter-location" class="form-input" onchange="applyFilters()" style="width: 100%;">
+                    <option value="">All Cities</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram (Capital)</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+            </div>
+
+            <div class="filter-section">
+                <h4>Seats</h4>
+                <select id="filter-seats" class="form-input" onchange="applyFilters()" style="width: 100%;">
+                    <option value="">Any</option>
+                    <option value="2">2 Seats</option>
+                    <option value="5">5 Seats</option>
+                    <option value="7">7 Seats</option>
+                    <option value="12">12+ Seats</option>
+                </select>
+            </div>
+
+            <button class="btn btn-outline" style="width: 100%;" onclick="clearFilters()">
+                <i class="fas fa-times"></i> Clear All Filters
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="browse-main">
+            <header class="browse-topbar">
+                <a href="dashboard.html" class="browse-logo">
+                    <div class="browse-logo-icon">
+                        <i class="fas fa-car-side"></i>
+                    </div>
+                    RentWheels
+                </a>
+
+                <div class="browse-search" style="max-width: 850px; gap: 0.5rem;">
+                    <input type="text" id="search-input" placeholder="Search preference..." oninput="applyFilters()"
+                        style="flex: 2;">
+                    <div style="display: flex; gap: 0.5rem; flex: 3;">
+                        <input type="date" id="search-pickup" title="Pickup Date" onchange="syncAndSearch('pickup')"
+                            style="padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius); flex: 1;">
+                        <input type="date" id="search-return" title="Return Date" onchange="syncAndSearch('return')"
+                            style="padding: 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius); flex: 1;">
+                    </div>
+                    <button class="btn" style="background: #1e3a8a; color: white;" onclick="applyFilters()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="topbar-user">
+                    <a href="javascript:void(0)" onclick="checkLogin()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+                    <a href="history.html"><i class="fas fa-history"></i> My Bookings</a>
+                </div>
+            </header>
+
+            <div class="browse-content">
+                <div class="results-header">
+                    <div class="results-count">
+                        Showing <strong id="results-count">0</strong> vehicles
+                    </div>
+
+                    <div class="sort-controls">
+                        <label>Sort by:</label>
+                        <select class="sort-select" id="sort-by" onchange="applyFilters()">
+                            <option value="pricePerDay">Price</option>
+                            <option value="name">Name</option>
+                            <option value="rating">Rating</option>
+                            <option value="seats">Seats</option>
+                        </select>
+
+                        <select class="sort-select" id="sort-dir" onchange="applyFilters()">
+                            <option value="asc">Low to High</option>
+                            <option value="desc">High to Low</option>
+                        </select>
+
+                        <div class="view-buttons">
+                            <button class="view-btn active" onclick="setView('grid', event)" title="Grid View">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button class="view-btn" onclick="setView('list', event)" title="List View">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vehicle-grid" id="vehicle-grid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Vehicle Details</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

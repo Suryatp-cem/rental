@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Vehicle - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .booking-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .booking-sidebar {
+            width: 300px;
+            background: white;
+            padding: 1.5rem;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .booking-sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .booking-sidebar-header a {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .vehicle-summary {
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .vehicle-summary-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+        }
+
+        .vehicle-summary h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .vehicle-summary p {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .cost-breakdown {
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1rem;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .cost-row.total {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 2px solid var(--gray-300);
+        }
+
+        /* Main Content */
+        .booking-main {
+            flex: 1;
+            margin-left: 300px;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        .booking-header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .booking-header a {
+            color: var(--gray-600);
+            text-decoration: none;
+        }
+
+        .booking-content {
+            padding: 2rem;
+            max-width: 800px;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .booking-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .booking-sidebar {
+                display: none;
+            }
+
+            .booking-main {
+                margin-left: 0;
+            }
+        }
+
+        /* Payment Modal */
+        .payment-modal {
+            text-align: center;
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 1rem auto;
+            background: white;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--gray-600);
+        }
+
+        .qr-placeholder {
+            font-size: 6rem;
+        }
+
+        .payment-details {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .payment-details h4 {
+            color: #166534;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-details p {
+            margin: 0.25rem 0;
+            font-size: 0.9rem;
+        }
+
+        .payment-note {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: #f0f9ff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="booking-layout">
+        <!-- Sidebar -->
+        <aside class="booking-sidebar">
+            <div class="booking-sidebar-header">
+                <a href="browse.html">← Back to Browse</a>
+            </div>
+
+            <div class="vehicle-summary">
+                <img class="vehicle-summary-img" id="vehicle-icon" src="" alt="Vehicle Image">
+                <h4 id="vehicle-name">Loading...</h4>
+                <p id="vehicle-brand"></p>
+                <p><i class="fas fa-map-marker-alt"></i> <span id="vehicle-location">-</span></p>
+            </div>
+
+            <div class="cost-breakdown">
+                <h4 style="margin-bottom: 1rem;">Cost Summary</h4>
+                <div class="cost-row">
+                    <span>₹<span id="cost-per-day">0</span> x <span id="cost-days">0</span> days</span>
+                    <span>₹<span id="cost-subtotal">0</span></span>
+                </div>
+                <div class="cost-row">
+                    <span>GST (18%)</span>
+                    <span>₹<span id="cost-gst">0</span></span>
+                </div>
+                <div class="cost-row">
+                    <span>Security Deposit</span>
+                    <span>₹<span id="cost-deposit">0</span></span>
+                </div>
+                <div class="cost-row total">
+                    <span>Total</span>
+                    <span>₹<span id="cost-total">0</span></span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="booking-main">
+            <!-- Header -->
+            <header class="booking-header">
+                <a href="browse.html"><i class="fas fa-arrow-left"></i></a>
+                <h2>Complete Your Booking</h2>
+            </header>
+
+            <!-- Booking Form -->
+            <div class="booking-content">
+                <form id="booking-form">
+                    <!-- Pickup Details -->
+                    <div class="booking-card">
+                        <h3><i class="fas fa-calendar"></i> Pickup & Return Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Pickup Date *</label>
+                                <input type="date" id="pickup-date" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Return Date *</label>
+                                <input type="date" id="return-date" class="form-input" required>
+                            </div>
+                        </div>
+                        <p id="booking-availability-note" class="booking-avail-note" role="status"
+                            style="display: none; margin-top: 0.75rem; padding: 0.65rem 0.85rem; border-radius: var(--radius); font-size: 0.9rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e;">
+                        </p>
+                        <div class="form-row mt-2">
+                            <div class="form-group">
+                                <label class="form-label">Estimated Pickup Time *</label>
+                                <div class="smart-time-input-wrapper">
+                                    <input type="text" id="pickup-time" class="smart-time-input" placeholder="e.g., 2 or 2:30 PM" required>
+                                    <div class="time-suggestions" id="pickup-time-suggestions"></div>
+                                </div>
+                                <div class="time-input-hint">Enter hour (1-12) or full time (e.g., 2:30 PM)</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Estimated Drop-off Time *</label>
+                                <div class="smart-time-input-wrapper">
+                                    <input type="text" id="dropoff-time" class="smart-time-input" placeholder="e.g., 2 or 2:30 PM" required>
+                                    <div class="time-suggestions" id="dropoff-time-suggestions"></div>
+                                </div>
+                                <div class="time-input-hint">Enter hour (1-12) or full time (e.g., 2:30 PM)</div>
+                            </div>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Pickup Location *</label>
+                            <select id="pickup-location" class="form-input" required>
+                                <option value="">Select Pickup Location</option>
+                                <option value="Thiruvananthapuram">Thiruvananthapuram (Capital)</option>
+                                <option value="Kollam">Kollam</option>
+                                <option value="Pathanamthitta">Pathanamthitta</option>
+                                <option value="Alappuzha">Alappuzha</option>
+                                <option value="Kottayam">Kottayam</option>
+                                <option value="Idukki">Idukki</option>
+                                <option value="Ernakulam">Ernakulam</option>
+                                <option value="Thrissur">Thrissur</option>
+                                <option value="Palakkad">Palakkad</option>
+                                <option value="Malappuram">Malappuram</option>
+                                <option value="Kozhikode">Kozhikode</option>
+                                <option value="Wayanad">Wayanad</option>
+                                <option value="Kannur">Kannur</option>
+                                <option value="Kasaragod">Kasaragod</option>
+                            </select>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Drop-off Location</label>
+                            <select id="dropoff-location" class="form-input">
+                                <option value="">Same as Pickup</option>
+                                <option value="Thiruvananthapuram">Thiruvananthapuram (Capital)</option>
+                                <option value="Kollam">Kollam</option>
+                                <option value="Pathanamthitta">Pathanamthitta</option>
+                                <option value="Alappuzha">Alappuzha</option>
+                                <option value="Kottayam">Kottayam</option>
+                                <option value="Idukki">Idukki</option>
+                                <option value="Ernakulam">Ernakulam</option>
+                                <option value="Thrissur">Thrissur</option>
+                                <option value="Palakkad">Palakkad</option>
+                                <option value="Malappuram">Malappuram</option>
+                                <option value="Kozhikode">Kozhikode</option>
+                                <option value="Wayanad">Wayanad</option>
+                                <option value="Kannur">Kannur</option>
+                                <option value="Kasaragod">Kasaragod</option>
+                            </select>
+                        </div>
+                        
+                    </div>
+
+                    <!-- Personal Details -->
+                    <div class="booking-card">
+                        <h3><i class="fas fa-user"></i> Personal Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" id="full-name" class="form-input"
+                                    placeholder="As per driving license" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" id="phone" class="form-input" placeholder="Your phone number"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" id="email" class="form-input" placeholder="Your email" required>
+                        </div>
+                        <div class="form-group mt-2">
+                            <label class="form-label">Driving License Number *</label>
+                            <input type="text" id="license" class="form-input" placeholder="e.g., MH12 20230001234"
+                                required>
+                        </div>
+                    </div>
+
+                    <!-- Advance Payment -->
+                    <div class="booking-card">
+                        <h3><i class="fas fa-credit-card"></i> Advance Payment</h3>
+                        <p style="color: var(--gray-600); margin-bottom: 1rem;">
+                            Pay advance to confirm your booking. Remaining amount to be paid at pickup.
+                        </p>
+                        <div id="advance-amount"
+                            style="font-size: 2rem; font-weight: 700; color: var(--primary-color); text-align: center; margin: 1rem 0;">
+                            Rs. 500</div>
+
+                        <!-- Payment Options -->
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                            <div class="payment-option selected" data-method="upi" onclick="selectPayment(this)"
+                                style="flex:1; padding: 0.75rem; border: 2px solid var(--primary-color); border-radius: var(--radius); text-align: center; cursor: pointer;">
+                                <i class="fas fa-mobile-alt" style="font-size: 1.5rem;"></i>
+                                <div>UPI / QR</div>
+                            </div>
+                            <div class="payment-option" data-method="card" onclick="selectPayment(this)"
+                                style="flex:1; padding: 0.75rem; border: 2px solid var(--gray-300); border-radius: var(--radius); text-align: center; cursor: pointer;">
+                                <i class="fas fa-credit-card" style="font-size: 1.5rem;"></i>
+                                <div>Card</div>
+                            </div>
+                            <div class="payment-option" data-method="bank" onclick="selectPayment(this)"
+                                style="flex:1; padding: 0.75rem; border: 2px solid var(--gray-300); border-radius: var(--radius); text-align: center; cursor: pointer;">
+                                <i class="fas fa-university" style="font-size: 1.5rem;"></i>
+                                <div>Bank Transfer</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Transaction ID / UTR Number *</label>
+                            <input type="text" id="transaction-id" class="form-input"
+                                placeholder="Enter transaction ID after payment" required>
+                        </div>
+
+                        <div class="form-group mt-2">
+                            <label class="form-label">Upload Payment Screenshot (Mandatory) *</label>
+                            <input type="file" id="payment-proof" accept="image/*" class="form-input" style="padding: 0.5rem;" required>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div class="booking-card">
+                        <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="terms" required style="width: auto; margin-top: 0.25rem;">
+                            <span>I agree to the <a href="#" style="color: var(--primary-color);">Terms and
+                                    Conditions</a> and <a href="#" style="color: var(--primary-color);">Cancellation
+                                    Policy</a></span>
+                        </label>
+                    </div>
+
+                    <button type="submit" id="booking-submit-btn" class="btn btn-primary btn-lg" style="width: 100%;">
+                        <i class="fas fa-check-circle"></i> Confirm Booking (Pay Advance)
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment QR Modal -->
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Scan to Pay ₹500</h3>
+                <button class="modal-close" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-modal">
+                    <div class="qr-code">
+                        <div class="qr-placeholder">📱</div>
+                    </div>
+
+                    <div class="payment-details">
+                        <h4>Payment Details</h4>
+                        <p><strong>UPI ID:</strong> rentwheels@okhdfcbank</p>
+                        <p><strong>Amount:</strong> ₹500</p>
+                        <p><strong>Email:</strong> payments@rentwheels.com</p>
+                    </div>
+
+                    <div class="payment-note">
+                        <i class="fas fa-info-circle"></i>
+                        After payment, enter the Transaction ID / UTR number in the form above
+                    </div>
+
+                    <button class="btn btn-outline mt-3" onclick="closePaymentModal()">
+                        Done Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

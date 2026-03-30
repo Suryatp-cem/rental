@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentWheels - Premium Vehicle Rental Service</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 5rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            color: #1e3a8a;
+        }
+
+        .vehicle-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .vehicle-rating {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .vehicle-rating i {
+            color: #f59e0b;
+        }
+
+        .vehicle-reviews {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-left: 0.25rem;
+        }
+
+        .vehicle-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+
+        .vehicle-features {
+            display: flex;
+            gap: 1rem;
+            margin: 0.75rem 0;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        .vehicle-features span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .vehicle-details {
+            padding: 1.25rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .vehicle-actions .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header" style="background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div class="container">
+            <nav class="navbar"
+                style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0;">
+                <a href="index.html" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                    <span style="font-size: 1.5rem; font-weight: 700; color: #1e3a8a;">RentWheels</span>
+                </a>
+                <ul style="display: flex; list-style: none; gap: 2rem; margin: 0; padding: 0;">
+                    <li><a href="index.html" style="text-decoration: none; color: #1e3a8a; font-weight: 500;">Home</a>
+                    </li>
+                    <li><a href="about.html" style="text-decoration: none; color: #374151; font-weight: 500;">About
+                            Us</a></li>
+                    <li><a href="contact.html"
+                            style="text-decoration: none; color: #374151; font-weight: 500;">Contact</a></li>
+                </ul>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="login.html"
+                        style="background: transparent; color: #1e3a8a; padding: 0.5rem 1rem; border: 1px solid #1e3a8a; border-radius: 4px; text-decoration: none; font-weight: 500;">Login</a>
+                    <a href="login.html?tab=signup"
+                        style="background: #1e3a8a; color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; font-weight: 500;">Sign
+                        Up</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="hero-title">Rent Your Perfect Vehicle</h1>
+            <p class="hero-subtitle">Choose from a wide range of premium cars, bikes, and SUVs at affordable prices</p>
+
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search vehicles..." id="hero-search">
+                <select class="search-input" id="hero-type" style="max-width: 150px;">
+                    <option value="">All Types</option>
+                    <option value="CAR">Car</option>
+                    <option value="BIKE">Bike</option>
+                    <option value="SUV">SUV</option>
+                    <option value="VAN">Van</option>
+                    <option value="TRUCK">Truck</option>
+                </select>
+                <select class="search-input" id="hero-pickup-location" title="Pickup Location" style="max-width: 150px;" onchange="if(window.initIndexPage) initIndexPage(this.value)">
+                    <option value="">Pickup Location</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram (Capital)</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+                <select class="search-input" id="hero-dropoff-location" title="Drop-off Location" style="max-width: 150px;">
+                    <option value="">Drop-off Location</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram (Capital)</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+                
+                <div style="display: flex; gap: 0.5rem; flex: 1; min-width: 300px;">
+                    <input type="date" class="search-input" id="hero-pickup" title="Pickup Date">
+                    <input type="date" class="search-input" id="hero-return" title="Return Date">
+                </div>
+                <button class="btn btn-secondary" onclick="searchVehicles()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="container" style="padding: 4rem 1rem;">
+        <h2 class="text-center mb-4" style="font-size: 2rem; font-weight: 700;">Why Choose RentWheels?</h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div class="card text-center">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-car-side"
+                        style="color: #1e3a8a;"></i></div>
+                <h3>Wide Range of Vehicles</h3>
+                <p style="color: var(--gray-600);">Choose from cars, bikes, SUVs, and more from top brands</p>
+            </div>
+            <div class="card text-center">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-tags" style="color: #1e3a8a;"></i>
+                </div>
+                <h3>Affordable Pricing</h3>
+                <p style="color: var(--gray-600);">Best prices with no hidden charges</p>
+            </div>
+            <div class="card text-center">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-shield-alt"
+                        style="color: #1e3a8a;"></i></div>
+                <h3>Safe & Secure</h3>
+                <p style="color: var(--gray-600);">Fully insured vehicles with 24/7 support</p>
+            </div>
+            <div class="card text-center">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-mobile-alt"
+                        style="color: #1e3a8a;"></i></div>
+                <h3>Easy Booking</h3>
+                <p style="color: var(--gray-600);">Book in seconds with our simple online system</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Vehicles -->
+    <section class="container" style="padding: 2rem 1rem;">
+        <div class="d-flex justify-between align-center mb-3">
+            <h2 style="font-size: 1.75rem; font-weight: 700;">Popular Vehicles</h2>
+            <a href="browse.html" class="btn btn-outline">View All</a>
+        </div>
+
+        <div class="vehicles-grid" id="popular-vehicles">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section style="background: #1e3a8a; padding: 4rem 0; color: white; text-align: center;">
+        <div class="container">
+            <h2 style="font-size: 2rem; margin-bottom: 1rem;">Ready to Rent?</h2>
+            <p style="font-size: 1.25rem; opacity: 0.9; margin-bottom: 2rem;">Browse our wide selection of vehicles and
+                find your perfect ride today</p>
+            <a href="browse.html" class="btn btn-lg" style="background: white; color: #1e3a8a;">Book Now</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4 class="footer-title">RentWheels</h4>
+                    <p>Your trusted vehicle rental service</p>
+                </div>
+                <div>
+                    <h4 class="footer-title">Quick Links</h4>
+                    <div class="footer-links">
+                        <a href="index.html">Home</a>
+                        <a href="about.html">About Us</a>
+                        <a href="contact.html">Contact</a>
+                        <a href="browse.html">Browse Vehicles</a>
+                        <a href="login.html">Login</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-title">Contact</h4>
+                    <p><i class="fas fa-phone"></i> +91 9876543210</p>
+                    <p><i class="fas fa-envelope"></i> support@rentwheels.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 RentWheels. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        function searchVehicles() {
+            const search = document.getElementById('hero-search').value;
+            const type = document.getElementById('hero-type').value;
+            const pickupLocation = document.getElementById('hero-pickup-location').value;
+            const dropoffLocation = document.getElementById('hero-dropoff-location').value;
+            const pickup = document.getElementById('hero-pickup').value;
+            const returnDate = document.getElementById('hero-return').value;
+
+            let url = 'browse.html?';
+            if (search) url += 'search=' + encodeURIComponent(search) + '&';
+            if (type) url += 'type=' + type + '&';
+            if (pickupLocation) url += 'location=' + encodeURIComponent(pickupLocation) + '&';
+            if (dropoffLocation) url += 'dropoffLocation=' + encodeURIComponent(dropoffLocation) + '&';
+            if (pickup) url += 'pickupDate=' + pickup + '&';
+            if (returnDate) url += 'returnDate=' + returnDate;
+
+            window.location.href = url;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('hero-search')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchVehicles();
+            });
+        });
+    </script>
+</body>
+
+</html>
+</body>
+
+</html>

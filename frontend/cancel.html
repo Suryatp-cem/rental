@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Booking - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Dashboard Layout Styles (Consolidated from dashboard.html) */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: var(--dark-color);
+            color: white;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-menu-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            letter-spacing: 0.1em;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            color: var(--gray-400);
+            transition: var(--transition);
+        }
+
+        .sidebar-menu-item:hover,
+        .sidebar-menu-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .dashboard-main {
+            flex: 1;
+            margin-left: 280px;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        .dashboard-topbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Cancellation Specific Styles */
+        .cancel-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cancel-header-banner {
+            background: #dc2626;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .cancel-body {
+            padding: 2rem;
+        }
+
+        .booking-summary-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .refund-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .refund-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #16a34a;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .warning-box {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: #9a3412;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-sidebar {
+                transform: translateX(-100%);
+                z-index: 100;
+            }
+
+            .dashboard-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .dashboard-main {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">RentWheels</div>
+                <p style="font-size: 0.8rem; opacity: 0.7;">Vehicle Rental System</p>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar" id="user-avatar">U</div>
+                <div class="sidebar-user-info">
+                    <h4 id="user-name" style="margin:0">User</h4>
+                    <p id="user-email" style="margin:0; font-size: 0.8rem; opacity: 0.7;">user@email.com</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html" class="sidebar-menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="browse.html" class="sidebar-menu-item">
+                    <i class="fas fa-car"></i> Book Vehicle
+                </a>
+                <a href="history.html" class="sidebar-menu-item active">
+                    <i class="fas fa-history"></i> My Bookings
+                </a>
+
+                <div class="sidebar-menu-title">Account</div>
+                <a href="javascript:void(0)" class="sidebar-menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="d-flex align-center gap-2" style="display:flex; align-items:center; gap:1rem;">
+                    <button class="mobile-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 style="margin:0;">Cancel Booking</h2>
+                </div>
+                <div class="topbar-actions">
+                    <a href="history.html" class="btn btn-outline btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back to History
+                    </a>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <div class="cancel-card">
+                    <div class="cancel-header-banner">
+                        <h1><i class="fas fa-times-circle"></i> Cancellation Review</h1>
+                        <p>Please confirm your cancellation below</p>
+                    </div>
+
+                    <div class="cancel-body">
+                        <div id="booking-details-content">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <div class="warning-box" id="refund-warning" style="display:none;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem;"></i>
+                            <p style="margin:0;"><strong>Notice:</strong> Cancellations made within 12 hours of pickup
+                                are non-refundable as per our policy.</p>
+                        </div>
+
+                        <div class="refund-box">
+                            <h3 style="margin:0; color: #16a34a;"><i class="fas fa-money-bill-wave"></i> Estimated
+                                Refund</h3>
+                            <div class="refund-amount" id="display-refund-amount">Rs. 0</div>
+                            <p id="refund-policy-msg"
+                                style="text-align: center; color: #666; margin: 0; font-size: 0.9rem;"></p>
+                        </div>
+
+                        <form id="cancel-process-form">
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label class="form-label"
+                                    style="display:block; margin-bottom: 0.5rem; font-weight: 600;">Reason for
+                                    Cancellation</label>
+                                <select id="reason-select" class="form-input" required
+                                    style="width:100%; padding: 0.75rem; border-radius: 6px; border: 1px solid #ccc;">
+                                    <option value="">Select a reason</option>
+                                    <option value="Changed plans">Changed plans</option>
+                                    <option value="Schedule conflict">Schedule conflict</option>
+                                    <option value="Found alternative">Found alternative</option>
+                                    <option value="Personal emergency">Personal emergency</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="refund-payment-group" style="margin-bottom: 1.5rem;">
+                                <label class="form-label"
+                                    style="display:block; margin-bottom: 0.5rem; font-weight: 600;">UPI ID for
+                                    Refund</label>
+                                <input type="text" id="refund-upi" class="form-input" placeholder="e.g., username@upi"
+                                    style="width:100%; padding: 0.75rem; border-radius: 6px; border: 1px solid #ccc;">
+                                <p style="font-size: 0.8rem; color: #dc2626; margin-top: 0.5rem;"><i
+                                        class="fas fa-info-circle"></i> Refunds are processed within 48 hours to this
+                                    UPI ID.</p>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                                <button type="submit" class="btn btn-danger" style="flex:2; padding: 1rem;">
+                                    Confirm Cancellation
+                                </button>
+                                <a href="history.html" class="btn btn-outline" style="flex:1; padding: 1rem;">
+                                    Keep Booking
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
+</body>
+
+</html>

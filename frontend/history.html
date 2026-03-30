@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .history-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .history-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1.5rem;
+            color: rgba(255, 255, 255, 0.85);
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .sidebar-menu-item:hover,
+        .sidebar-menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left: 3px solid white;
+        }
+
+        /* Main Content */
+        .history-main {
+            flex: 1;
+            margin-left: 280px;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        .history-header {
+            background: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .history-content {
+            padding: 2rem;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.625rem 1.25rem;
+            border: 1px solid var(--gray-300);
+            background: white;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Booking Cards */
+        .bookings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .booking-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .booking-card-header {
+            background: var(--gray-100);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-id {
+            font-weight: 600;
+        }
+
+        .booking-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed,
+        .status-booked {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .booking-card-body {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .booking-vehicle-img {
+            width: 120px;
+            height: 90px;
+            background: var(--gray-200);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .booking-details h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .booking-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .booking-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .booking-price {
+            text-align: right;
+        }
+
+        .booking-price-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .booking-price- {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+
+        .booking-card-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .history-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .history-main {
+                margin-left: 0;
+            }
+
+            .booking-card-body {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-vehicle-img {
+                width: 100%;
+                height: 120px;
+            }
+
+            .booking-price {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="history-layout">
+        <!-- Sidebar -->
+        <aside class="history-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">RentWheels</div>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar" id="user-avatar">U</div>
+                <div>
+                    <div id="user-name">User</div>
+                    <div id="user-email" style="font-size: 0.75rem; opacity: 0.8;">user@email.com</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="sidebar-menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="browse.html" class="sidebar-menu-item">
+                    <i class="fas fa-car"></i> Book Vehicle
+                </a>
+                <a href="history.html" class="sidebar-menu-item active">
+                    <i class="fas fa-history"></i> My Bookings
+                </a>
+                <a href="index.html" class="sidebar-menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="history-main">
+            <!-- Header -->
+            <header class="history-header">
+                <h2><i class="fas fa-history"></i> My Bookings</h2>
+                <a href="browse.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Booking
+                </a>
+            </header>
+
+            <!-- Content -->
+            <div class="history-content">
+                <!-- Filter Tabs -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterBookings('all', this)">All</button>
+                    <button class="filter-tab" onclick="filterBookings('confirmed', this)">Confirmed</button>
+                    <button class="filter-tab" onclick="filterBookings('pending', this)">Pending</button>
+                    <button class="filter-tab" onclick="filterBookings('completed', this)">Completed</button>
+                    <button class="filter-tab" onclick="filterBookings('cancelled', this)">Cancelled</button>
+                </div>
+
+                <!-- Bookings List -->
+                <div class="bookings-list" id="bookings-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

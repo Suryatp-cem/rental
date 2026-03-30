@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Invoice - RentWheels Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .invoice-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .invoice-header {
+            text-align: center;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid #1e3a8a;
+            margin-bottom: 2rem;
+        }
+        .invoice-header h1 {
+            color: #1e3a8a;
+            margin: 0;
+        }
+        .invoice-header p {
+            color: #6b7280;
+            margin: 0.5rem 0 0;
+        }
+        .invoice-section {
+            margin-bottom: 2rem;
+        }
+        .invoice-section h3 {
+            color: #1e3a8a;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .invoice-row:last-child {
+            border-bottom: none;
+        }
+        .invoice-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        .invoice-value {
+            color: #111827;
+            font-weight: 600;
+        }
+        .invoice-total {
+            background: #f0f9ff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        .invoice-total .invoice-row {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .status-refunded {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-not-refunded {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-good {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-damaged {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #1e3a8a;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1e40af;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .action-buttons {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        @media print {
+            .action-buttons, .back-link {
+                display: none;
+            }
+            .invoice-container {
+                box-shadow: none;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <a href="admin.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        
+        <div class="invoice-header">
+            <h1><i class="fas fa-receipt"></i> Vehicle Return Invoice</h1>
+            <p>RentWheels - Vehicle Rental System</p>
+        </div>
+        
+        <div class="invoice-section">
+            <h3>Booking Details</h3>
+            <div class="invoice-row">
+                <span class="invoice-label">Booking ID:</span>
+                <span class="invoice-value" id="booking-id">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Customer Name:</span>
+                <span class="invoice-value" id="customer-name">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Vehicle Name:</span>
+                <span class="invoice-value" id="vehicle-name">-</span>
+            </div>
+        </div>
+        
+        <div class="invoice-section">
+            <h3>Rent Period</h3>
+            <div class="invoice-row">
+                <span class="invoice-label">Rent Start Date:</span>
+                <span class="invoice-value" id="pickup-date">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Rent End Date:</span>
+                <span class="invoice-value" id="return-date-original">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Return Date:</span>
+                <span class="invoice-value" id="return-date">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Delay Days:</span>
+                <span class="invoice-value" id="delay-days">-</span>
+            </div>
+        </div>
+        
+        <div class="invoice-section">
+            <h3>Amount Details</h3>
+            <div class="invoice-row">
+                <span class="invoice-label">Rent Amount:</span>
+                <span class="invoice-value" id="total-rent">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Extra Rent (Delayed Days × Daily Rate):</span>
+                <span class="invoice-value" id="extra-rent">₹0.00</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Late Fee Penalty (5% of Total Rent):</span>
+                <span class="invoice-value" id="late-fee">-</span>
+            </div>
+            <div class="invoice-row" style="font-weight: 700; color: #b91c1c;">
+                <span class="invoice-label">Total Late Charge:</span>
+                <span class="invoice-value" id="total-late-charge">₹0.00</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Security Deposit:</span>
+                <span class="invoice-value" id="security-deposit">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Vehicle Condition:</span>
+                <span class="invoice-value" id="vehicle-condition">-</span>
+            </div>
+            <div class="invoice-row">
+                <span class="invoice-label">Refund Status:</span>
+                <span class="invoice-value" id="refund-status">-</span>
+            </div>
+            <div class="invoice-row" id="refund-reason-row" style="display: none;">
+                <span class="invoice-label">Refund Reason:</span>
+                <span class="invoice-value" id="refund-reason">-</span>
+            </div>
+        </div>
+        
+        <div class="invoice-total">
+            <div class="invoice-row">
+                <span>Final Amount:</span>
+                <span id="final-amount">-</span>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Invoice
+            </button>
+            <a href="admin.html" class="btn btn-secondary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Get return ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const returnId = urlParams.get('returnId');
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!returnId) {
+                alert('No return ID provided');
+                window.location.href = 'admin.html';
+                return;
+            }
+            
+            await loadReturnDetails();
+        });
+        
+        async function loadReturnDetails() {
+            try {
+                // Get return record
+                const returnData = await API.get(`/bookings/return-by-id/${returnId}`);
+                
+                if (!returnData || returnData.error) {
+                    alert('Return record not found');
+                    window.location.href = 'admin.html';
+                    return;
+                }
+                
+                // Get booking details
+                const bookings = await Bookings.getAllBookings();
+                const booking = bookings.find(b => b.id == returnData.booking_id);
+                
+                if (!booking) {
+                    alert('Booking not found');
+                    return;
+                }
+                
+                // Populate invoice
+                document.getElementById('booking-id').textContent = '#' + returnData.booking_id;
+                document.getElementById('customer-name').textContent = booking.user_name || 'N/A';
+                document.getElementById('vehicle-name').textContent = booking.vehicle_name || 'N/A';
+                document.getElementById('pickup-date').textContent = formatDate(booking.pickupDate);
+                document.getElementById('return-date-original').textContent = formatDate(booking.returnDate);
+                document.getElementById('return-date').textContent = formatDate(returnData.return_date);
+                document.getElementById('delay-days').textContent = returnData.delay_days + ' days';
+                document.getElementById('total-rent').textContent = '₹' + returnData.total_rent;
+                document.getElementById('security-deposit').textContent = '₹' + returnData.security_deposit;
+                document.getElementById('final-amount').textContent = '₹' + returnData.final_amount;
+
+                // Compute late charge breakdown:
+                // late_fee stored = extraRent + penalty; re-derive from vehicle daily rate
+                const vehicle = await Vehicles.getById(booking.vehicle_id);
+                const pricePerDay = parseFloat(vehicle?.pricePerDay) || 0;
+                const delayDays = parseInt(returnData.delay_days) || 0;
+                const extraRent = pricePerDay * delayDays;
+                const penalty = delayDays > 0 ? parseFloat(returnData.total_rent) * 0.05 : 0;
+                const totalLateCharge = extraRent + penalty;
+                document.getElementById('extra-rent').textContent = '₹' + extraRent.toFixed(2);
+                document.getElementById('late-fee').textContent = '₹' + penalty.toFixed(2);
+                document.getElementById('total-late-charge').textContent = '₹' + totalLateCharge.toFixed(2);
+                
+                // Vehicle condition
+                const conditionEl = document.getElementById('vehicle-condition');
+                if (returnData.vehicle_condition === 'GOOD') {
+                    conditionEl.innerHTML = '<span class="status-badge status-good">Good</span>';
+                } else {
+                    conditionEl.innerHTML = '<span class="status-badge status-damaged">Damaged</span>';
+                }
+                
+                // Refund status
+                const refundEl = document.getElementById('refund-status');
+                if (returnData.refund_status === 'REFUNDED') {
+                    refundEl.innerHTML = '<span class="status-badge status-refunded">Refunded</span>';
+                } else {
+                    refundEl.innerHTML = '<span class="status-badge status-not-refunded">Not Refunded</span>';
+                }
+                
+                // Refund reason
+                if (returnData.refund_reason) {
+                    document.getElementById('refund-reason-row').style.display = 'flex';
+                    document.getElementById('refund-reason').textContent = returnData.refund_reason;
+                }
+                
+            } catch (error) {
+                console.error('Error loading return details:', error);
+                showToast('Error loading return details', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

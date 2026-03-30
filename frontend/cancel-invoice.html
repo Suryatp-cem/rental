@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancellation Invoice - RentWheels</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .invoice-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .invoice-header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .invoice-header i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .invoice-header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        .invoice-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+        }
+
+        .invoice-body {
+            padding: 2rem;
+        }
+
+        .invoice-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .invoice-section h3 {
+            color: #374151;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .invoice-row span:first-child {
+            color: #6b7280;
+        }
+
+        .invoice-row span:last-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .refund-box {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .refund-box .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .refund-box .label {
+            color: #047857;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .reason-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .reason-box .reason-title {
+            color: #b45309;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .reason-box .reason-text {
+            color: #92400e;
+        }
+
+        .invoice-footer {
+            padding: 1.5rem 2rem;
+            background: #f9fafb;
+            text-align: center;
+        }
+
+        .invoice-footer p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #374151;
+            border: 2px solid #d1d5db;
+        }
+
+        .btn-outline:hover {
+            background: #f3f4f6;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <i class="fas fa-times-circle"></i>
+            <h1>Cancellation Invoice</h1>
+            <p>Booking ID: <span id="booking-id">#--</span></p>
+        </div>
+
+        <div class="invoice-body">
+            <div class="invoice-section">
+                <h3><i class="fas fa-calendar-alt"></i> Booking Details</h3>
+                <div class="invoice-row">
+                    <span>Vehicle:</span>
+                    <span id="vehicle-name">Loading...</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Pickup Date:</span>
+                    <span id="pickup-date">--</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Return Date:</span>
+                    <span id="return-date">--</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Pickup Location:</span>
+                    <span id="pickup-location">--</span>
+                </div>
+            </div>
+
+            <div class="invoice-section">
+                <h3><i class="fas fa-money-bill-wave"></i> Payment Details</h3>
+                <div class="invoice-row">
+                    <span>Total Cost:</span>
+                    <span id="total-cost">₹0</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Advance Paid:</span>
+                    <span id="advance-paid">₹0</span>
+                </div>
+                <div class="invoice-row">
+                    <span>Security Deposit:</span>
+                    <span id="security-deposit">₹0</span>
+                </div>
+            </div>
+
+            <div class="reason-box">
+                <div class="reason-title"><i class="fas fa-comment-alt"></i> Cancellation Reason:</div>
+                <div class="reason-text" id="cancel-reason">Not specified</div>
+            </div>
+
+            <div class="refund-box">
+                <div class="amount" id="refund-amount">₹0</div>
+                <div class="label">Refund Amount (Security Deposit)</div>
+            </div>
+
+            <div class="invoice-section">
+                <h3><i class="fas fa-info-circle"></i> Status</h3>
+                <div class="invoice-row">
+                    <span>Booking Status:</span>
+                    <span class="status-badge status-cancelled">CANCELLED</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="invoice-footer">
+            <p>Thank you for using RentWheels!</p>
+            <p>For any queries, contact us at support@rentwheels.com</p>
+            <div class="btn-group">
+                <a href="dashboard.html" class="btn btn-primary">Go to Dashboard</a>
+                <a href="history.html" class="btn btn-outline">View All Bookings</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Initialize cancel invoice page
+        async function initCancelInvoicePage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('id');
+            const reason = urlParams.get('reason') || 'Not specified';
+            const refund = urlParams.get('refund') || 0;
+
+            document.getElementById('booking-id').textContent = `#${bookingId || '--'}`;
+            document.getElementById('cancel-reason').textContent = reason;
+            document.getElementById('refund-amount').textContent = `₹${refund}`;
+
+            // Fetch booking details
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user || !bookingId) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/bookings/user/${user.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const bookings = await response.json();
+                const booking = bookings.find(b => b.id == bookingId);
+
+                if (booking) {
+                    document.getElementById('vehicle-name').textContent = booking.vehicle_name || 'Vehicle';
+                    document.getElementById('pickup-date').textContent = formatDate(booking.pickupDate);
+                    document.getElementById('return-date').textContent = formatDate(booking.returnDate);
+                    document.getElementById('pickup-location').textContent = booking.pickupLocation || 'Main Hub';
+                    document.getElementById('total-cost').textContent = `₹${booking.totalCost}`;
+                    document.getElementById('advance-paid').textContent = `₹${booking.advancePaid || 0}`;
+                    document.getElementById('security-deposit').textContent = `₹${booking.securityDeposit || booking.advancePaid || 0}`;
+                }
+            } catch (error) {
+                console.error('Error loading booking:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initCancelInvoicePage);
+    </script>
+</body>
+
+</html>

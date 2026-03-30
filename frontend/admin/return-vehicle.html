@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Vehicle - RentWheels Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .return-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .form-input:read-only {
+            background-color: #f3f4f6;
+        }
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .readonly-field {
+            background-color: #f3f4f6;
+            padding: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+        }
+        .amount-display {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #1e3a8a;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1e40af;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #1e3a8a;
+        }
+        .hidden {
+            display: none;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .summary-box {
+            background: #f0f9ff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+<body>
+    <div class="return-container">
+        <a href="admin.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        
+        <h2 style="margin-bottom: 2rem;"><i class="fas fa-car-return"></i> Process Vehicle Return</h2>
+        
+        <form id="return-form">
+            <!-- Booking Details Section -->
+            <div class="section-title">Booking Information</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Booking ID</label>
+                    <input type="text" id="booking-id" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Customer Name</label>
+                    <div id="customer-name" class="readonly-field">-</div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Vehicle Name</label>
+                    <div id="vehicle-name" class="readonly-field">-</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Security Deposit Paid</label>
+                    <div id="security-deposit" class="readonly-field amount-display">₹0</div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Pickup Date</label>
+                    <div id="pickup-date" class="readonly-field">-</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Scheduled Return Date</label>
+                    <div id="return-date-original" class="readonly-field">-</div>
+                </div>
+            </div>
+            
+            <!-- Return Details Section -->
+            <div class="section-title">Return Details</div>
+            <div class="form-row">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">Booking dates (reference)</label>
+                    <div id="booking-dates-inline" class="readonly-field">-</div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Actual Return Date *</label>
+                    <input type="date" id="return-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vehicle Condition *</label>
+                    <select id="vehicle-condition" class="form-select" required>
+                        <option value="">Select Condition</option>
+                        <option value="GOOD">Good</option>
+                        <option value="DAMAGED">Damaged</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Refund Status *</label>
+                    <select id="refund-status" class="form-select" required>
+                        <option value="">Select Status</option>
+                        <option value="REFUNDED">Refund</option>
+                        <option value="NOT_REFUNDED">Not Refunded</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="reason-group">
+                    <label class="form-label">Reason (Required if not refunded) *</label>
+                    <textarea id="refund-reason" class="form-textarea" placeholder="Enter reason for not refunding..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Amount Summary -->
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span>Total Rent Amount:</span>
+                    <span id="total-rent">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Advance Paid (Security Deposit):</span>
+                    <span id="advance-paid">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Remaining Amount:</span>
+                    <span id="remaining-amount">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delay Days:</span>
+                    <span id="delay-days">0 days</span>
+                </div>
+                <div class="summary-row">
+                    <span>Extra Rent (Delayed Days × Daily Rate):</span>
+                    <span id="extra-rent">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Late Fee Penalty (5% of Total Rent):</span>
+                    <span id="late-fee">₹0.00</span>
+                </div>
+                <div class="summary-row" style="font-weight: 600; color: #b91c1c;">
+                    <span>Total Late Charge:</span>
+                    <span id="total-late-charge">₹0.00</span>
+                </div>
+                <div class="summary-row" style="font-weight: 700; font-size: 1.1rem; color: #1e3a8a;">
+                    <span>Final Payable Amount:</span>
+                    <span id="final-amount">₹0</span>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Process Return
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <script src="../js/main.js"></script>
+    <script>
+        // Get booking ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('bookingId');
+        
+        let bookingData = null;
+        let securityDeposit = 0;
+        let vehiclePricePerDay = 0;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!bookingId) {
+                alert('No booking ID provided');
+                window.location.href = 'admin.html';
+                return;
+            }
+            
+            // Check admin access
+            const user = Auth.getUser();
+            if (!user || user.role !== 'ADMIN') {
+                showToast('Admin access required', 'error');
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            // Load booking details
+            await loadBookingDetails();
+            
+            // Set minimum date to today
+            document.getElementById('return-date').min = new Date().toISOString().split('T')[0];
+            
+            // Add event listeners
+            document.getElementById('return-date').addEventListener('change', calculateAmounts);
+            document.getElementById('vehicle-condition').addEventListener('change', calculateAmounts);
+            document.getElementById('refund-status').addEventListener('change', toggleReasonField);
+            
+            // Form submission
+            document.getElementById('return-form').addEventListener('submit', processReturn);
+        });
+        
+        async function loadBookingDetails() {
+            try {
+                // Get all bookings and find the one we need
+                const bookings = await Bookings.getAllBookings();
+                bookingData = bookings.find(b => b.id == bookingId);
+                
+                if (!bookingData) {
+                    alert('Booking not found');
+                    window.location.href = 'admin.html';
+                    return;
+                }
+                
+                // Get security deposit and daily rate based on vehicle
+                const vehicle = await Vehicles.getById(bookingData.vehicle_id);
+                securityDeposit = getDepositByType(vehicle.type);
+                vehiclePricePerDay = parseFloat(vehicle.pricePerDay) || 0;
+                
+                // Populate form fields
+                document.getElementById('booking-id').value = bookingData.id;
+                document.getElementById('customer-name').textContent = bookingData.user_name || 'N/A';
+                document.getElementById('vehicle-name').textContent = bookingData.vehicle_name || 'N/A';
+                document.getElementById('security-deposit').textContent = '₹' + securityDeposit;
+                const pickupRaw = typeof bookingPickupRaw === 'function' ? bookingPickupRaw(bookingData) : (bookingData.pickupDate || bookingData.pickup_date);
+                const returnRaw = typeof bookingReturnRaw === 'function' ? bookingReturnRaw(bookingData) : (bookingData.returnDate || bookingData.return_date);
+                document.getElementById('pickup-date').textContent = formatDate(pickupRaw);
+                document.getElementById('return-date-original').textContent = formatDate(returnRaw);
+                const inlineEl = document.getElementById('booking-dates-inline');
+                if (inlineEl) {
+                    inlineEl.textContent = `Pickup: ${formatDate(pickupRaw)} · Scheduled return: ${formatDate(returnRaw)}`;
+                }
+                document.getElementById('total-rent').textContent = '₹' + (bookingData.totalCost || 0);
+                
+                // Store original values
+                bookingData.securityDeposit = securityDeposit;
+                
+            } catch (error) {
+                console.error('Error loading booking:', error);
+                showToast('Error loading booking details', 'error');
+            }
+        }
+        
+        function getDepositByType(type) {
+            if (type === 'BIKE') return 700;
+            if (type === 'SUV') return 1500;
+            if (type === 'TRUCK') return 2000;
+            if (type === 'VAN') return 1800;
+            return 1000; // CAR default
+        }
+        
+        function calculateAmounts() {
+            const returnDate = document.getElementById('return-date').value;
+            const condition = document.getElementById('vehicle-condition').value;
+            const refundStatus = document.getElementById('refund-status').value;
+            
+            if (!returnDate || !bookingData) return;
+            
+            // Advance paid = Security Deposit (same thing)
+            const totalRent = parseFloat(bookingData.totalCost) || 0;
+            const depositAmount = parseFloat(bookingData.advancePaid) || parseFloat(securityDeposit) || 0;
+            const remainingRent = totalRent - depositAmount; // what customer still owes at return
+            
+            // Use local date components - same as what user sees in form
+            const scheduledReturn = typeof bookingReturnRaw === 'function' ? bookingReturnRaw(bookingData) : (bookingData.returnDate || bookingData.return_date);
+            if (!scheduledReturn) return;
+            const rentEnd = new Date(scheduledReturn);
+            if (Number.isNaN(rentEnd.getTime())) return;
+            const rentEndY = rentEnd.getFullYear();
+            const rentEndM = String(rentEnd.getMonth() + 1).padStart(2, '0');
+            const rentEndD = String(rentEnd.getDate()).padStart(2, '0');
+            const rentEndStr = rentEndY + '-' + rentEndM + '-' + rentEndD;
+            
+            // User's selected date
+            const returnStr = returnDate;
+            
+            // Calculate delay in days
+            let delayDays = 0;
+            if (returnStr > rentEndStr) {
+                const d1 = new Date(rentEndStr + 'T12:00:00');
+                const d2 = new Date(returnStr + 'T12:00:00');
+                delayDays = Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+            
+            // Late charge formula:
+            // Extra rent = daily rate × delayed days
+            // Penalty    = 5% of total booking rent (flat, applied once if delayed)
+            const extraRent = vehiclePricePerDay * delayDays;
+            const penalty   = delayDays > 0 ? totalRent * 0.05 : 0;
+            const lateFee   = extraRent + penalty;
+            
+            // Final payable:
+            // Base is always: remainingRent = totalCost - deposit (e.g. 2500 - 1000 = 1500)
+            //
+            // REFUNDED:     1500 - 1000 = 500  (+late charge if delayed)
+            // NOT REFUNDED: 1500              (+late charge if delayed)
+            let finalAmount;
+            if (refundStatus === 'REFUNDED') {
+                finalAmount = remainingRent - depositAmount + lateFee;
+            } else {
+                finalAmount = remainingRent + lateFee;
+            }
+            
+            // Update display
+            document.getElementById('total-rent').textContent = '₹' + totalRent;
+            document.getElementById('advance-paid').textContent = '₹' + depositAmount;
+            document.getElementById('remaining-amount').textContent = '₹' + remainingRent;
+            document.getElementById('delay-days').textContent = delayDays + ' days';
+            document.getElementById('extra-rent').textContent = '₹' + extraRent.toFixed(2);
+            document.getElementById('late-fee').textContent = '₹' + penalty.toFixed(2);
+            document.getElementById('total-late-charge').textContent = '₹' + lateFee.toFixed(2);
+            document.getElementById('final-amount').textContent = '₹' + finalAmount.toFixed(2);
+            
+            // Store
+            bookingData.finalAmount = finalAmount;
+            bookingData.delayDays = delayDays;
+            bookingData.lateFee = lateFee;
+            bookingData.extraRent = extraRent;
+            bookingData.penalty = penalty;
+        }
+        
+        function toggleReasonField() {
+            const refundStatus = document.getElementById('refund-status').value;
+            const reasonGroup = document.getElementById('reason-group');
+            
+            if (refundStatus === 'NOT_REFUNDED') {
+                reasonGroup.classList.remove('hidden');
+                document.getElementById('refund-reason').required = true;
+            } else {
+                reasonGroup.classList.add('hidden');
+                document.getElementById('refund-reason').required = false;
+            }
+            
+            calculateAmounts();
+        }
+        
+        async function processReturn(e) {
+            e.preventDefault();
+            
+            const reason = document.getElementById('refund-reason').value;
+            
+            // Validation
+            if (bookingData.refundStatus === 'NOT_REFUNDED' && !reason) {
+                showToast('Please provide a reason for not refunding', 'error');
+                return;
+            }
+            
+            // Get values directly from form fields
+            const returnDateInput = document.getElementById('return-date').value;
+            const conditionInput = document.getElementById('vehicle-condition').value;
+            const refundStatusInput = document.getElementById('refund-status').value;
+            
+            // Call calculateAmounts to ensure values are up to date
+            calculateAmounts();
+            
+            const returnData = {
+                booking_id: bookingData.id,
+                return_date: returnDateInput,
+                delay_days: bookingData.delayDays || 0,
+                late_fee: bookingData.lateFee || 0,
+                security_deposit: securityDeposit,
+                refund_status: refundStatusInput,
+                refund_reason: reason || null,
+                vehicle_condition: conditionInput,
+                total_rent: bookingData.totalCost,
+                final_amount: bookingData.finalAmount || 0
+            };
+            
+            try {
+                const result = await API.post('/bookings/return-vehicle', returnData);
+                
+                if (result && !result.error) {
+                    showToast('Vehicle return processed successfully', 'success');
+                    // Redirect to invoice page
+                    window.location.href = `return-invoice.html?returnId=${result.return.id}`;
+                } else {
+                    showToast(result?.error || 'Failed to process return', 'error');
+                }
+            } catch (error) {
+                console.error('Error processing return:', error);
+                showToast('Error processing return', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

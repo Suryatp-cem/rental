@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - RentWheels</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .sidebar-menu-title {
+            padding: 1rem 1.5rem 0.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.6;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1.5rem;
+            color: rgba(255, 255, 255, 0.85);
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .sidebar-menu-item:hover,
+        .sidebar-menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left: 3px solid white;
+        }
+
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            margin-left: 280px;
+            background: var(--gray-100);
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-content {
+            padding: 2rem;
+        }
+
+        /* Stats */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-stat {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: #10b981;
+        }
+
+        .stat-icon.orange {
+            background: #fed7aa;
+            color: #f97316;
+        }
+
+        .stat-icon.red {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .stat-icon.purple {
+            background: #e9d5ff;
+            color: #9333ea;
+        }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        /* Data Tables */
+        .data-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .data-card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-card-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .data-table th {
+            background: var(--gray-100);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--gray-600);
+        }
+
+        .data-table tr:hover {
+            background: var(--gray-50);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.375rem 0.75rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .action-btn.view {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .action-btn.edit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .action-btn.delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn.return {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Add Vehicle Form */
+        .add-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .add-form .form-group {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1024px) {
+            .add-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .admin-main {
+                margin-left: 0;
+            }
+
+            .add-form {
+                grid-template-columns: 1fr;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-600);
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 11;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Vehicle Images Grid */
+        .vehicle-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .vehicle-image-item {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 2px solid var(--gray-200);
+        }
+
+        .vehicle-image-item.primary {
+            border-color: #2563eb;
+        }
+
+        .vehicle-image-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .vehicle-image-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+        }
+
+        .vehicle-image-actions button {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        .vehicle-image-actions .set-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .vehicle-image-actions .delete-image {
+            background: #ef4444;
+            color: white;
+        }
+
+        .image-count-badge {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .image-count-badge:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">RentWheels</div>
+                <p style="font-size: 0.8rem; opacity: 0.8;">Admin Panel</p>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="sidebar-avatar">A</div>
+                <div>
+                    <div id="admin-name">Admin</div>
+                    <div style="font-size: 0.75rem; opacity: 0.8;">Administrator</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Dashboard</div>
+                <a href="#" class="sidebar-menu-item active" onclick="showSection('overview', this)">
+                    <i class="fas fa-tachometer-alt"></i> Overview
+                </a>
+
+                <div class="sidebar-menu-title">Manage</div>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('vehicles', this)">
+                    <i class="fas fa-car"></i> Manage Vehicles
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('bookings', this)">
+                    <i class="fas fa-calendar-check"></i> All Bookings
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('booking-requests', this)">
+                    <i class="fas fa-file-signature"></i> Booking Requests
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('returns', this)">
+                    <i class="fas fa-undo"></i> Return Vehicle
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('cancelled', this)">
+                    <i class="fas fa-times-circle"></i> Cancelled Bookings
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('users', this)">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('damage-bills', this)">
+                    <i class="fas fa-car-crash"></i> Damage Bills
+                </a>
+                <a href="#" class="sidebar-menu-item" onclick="showSection('contact-messages', this)">
+                    <i class="fas fa-envelope"></i> Contact Messages
+                </a>
+
+                <div class="sidebar-menu-title">Account</div>
+                <a href="javascript:void(0)" class="sidebar-menu-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <h2 id="page-title">Dashboard Overview</h2>
+                <div>
+                    <span style="color: var(--gray-600);">Welcome, Admin</span>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="admin-content">
+                <!-- Overview Section -->
+                <div id="section-overview" class="section-content active">
+                    <!-- Stats -->
+                    <div class="admin-stats">
+                        <div class="admin-stat">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-vehicles">...</h3>
+                                <p>Total Vehicles</p>
+                            </div>
+                        </div>
+                        <div class="admin-stat">
+                            <div class="stat-icon green">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-bookings">...</h3>
+                                <p>Total Bookings</p>
+                            </div>
+                        </div>
+                        <div class="admin-stat">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-active">...</h3>
+                                <p>Active Rentals</p>
+                            </div>
+                        </div>
+                        <div class="admin-stat">
+                            <div class="stat-icon" style="background: #fef3c7;">
+                                <i class="fas fa-file-signature"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-pending">...</h3>
+                                <p>Booking Requests</p>
+                            </div>
+                        </div>
+                        <div class="admin-stat">
+                            <div class="stat-icon purple">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-users">...</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                        <div class="admin-stat">
+                            <div class="stat-icon red">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="stat-cancelled">...</h3>
+                                <p>Cancelled</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Bookings -->
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Recent Bookings</h3>
+                            <button class="btn btn-outline btn-sm"
+                                onclick="showSection('bookings', document.querySelectorAll('.sidebar-menu-item')[3])">View
+                                All</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Pickup</th>
+                                    <th>Return</th>
+                                    <th>Amount</th>
+                                    <th>Advance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-bookings-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Manage Vehicles Section -->
+                <div id="section-vehicles" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Add New Vehicle</h3>
+                        </div>
+                        <form class="add-form" id="add-vehicle-form">
+                            <div class="form-group">
+                                <label class="form-label">Vehicle Name *</label>
+                                <input type="text" id="v-name" class="form-input" placeholder="e.g., Swift Dzire"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Brand *</label>
+                                <input type="text" id="v-brand" class="form-input" placeholder="e.g., Maruti Suzuki"
+                                    required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Type *</label>
+                                <select id="v-type" class="form-input" required>
+                                    <option value="">Select Type</option>
+                                    <option value="CAR">Car</option>
+                                    <option value="BIKE">Bike</option>
+                                    <option value="SUV">SUV</option>
+                                    <option value="VAN">Van</option>
+                                    <option value="TRUCK">Truck</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fuel Type</label>
+                                <select id="v-fuel" class="form-input">
+                                    <option value="PETROL">Petrol</option>
+                                    <option value="DIESEL">Diesel</option>
+                                    <option value="ELECTRIC">Electric</option>
+                                    <option value="CNG">CNG</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Seats</label>
+                                <input type="number" id="v-seats" class="form-input" value="5" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Price/Day (₹) *</label>
+                                <input type="number" id="v-price" class="form-input" placeholder="1500" required
+                                    min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Transmission</label>
+                                <select id="v-transmission" class="form-input">
+                                    <option value="Manual">Manual</option>
+                                    <option value="Automatic">Automatic</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mileage</label>
+                                <input type="text" id="v-mileage" class="form-input" placeholder="e.g., 15 km/l">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location *</label>
+                                <select id="v-location" class="form-input" required>
+                                    <option value="">Select District</option>
+                                    <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                                    <option value="Kollam">Kollam</option>
+                                    <option value="Pathanamthitta">Pathanamthitta</option>
+                                    <option value="Alappuzha">Alappuzha</option>
+                                    <option value="Kottayam">Kottayam</option>
+                                    <option value="Idukki">Idukki</option>
+                                    <option value="Ernakulam">Ernakulam</option>
+                                    <option value="Thrissur">Thrissur</option>
+                                    <option value="Palakkad">Palakkad</option>
+                                    <option value="Malappuram">Malappuram</option>
+                                    <option value="Kozhikode">Kozhikode</option>
+                                    <option value="Wayanad">Wayanad</option>
+                                    <option value="Kannur">Kannur</option>
+                                    <option value="Kasaragod">Kasaragod</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Image URL</label>
+                                <input type="url" id="v-image" class="form-input"
+                                    placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label">Description</label>
+                                <textarea id="v-description" class="form-input" rows="3"
+                                    placeholder="Enter vehicle details..."></textarea>
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: flex-end; grid-column: 1 / -1;">
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    <i class="fas fa-plus"></i> Add Vehicle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>All Vehicles</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Brand</th>
+                                    <th>Type</th>
+                                    <th>Fuel</th>
+                                    <th>Seats</th>
+                                    <th>Price/Day</th>
+                                    <th>Location</th>
+                                    <th>Images</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicles-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- All Bookings Section -->
+                <div id="section-bookings" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>All Bookings</h3>
+                            <div>
+                                <input type="text" id="search-bookings" class="form-input"
+                                    placeholder="Search bookings..." style="width: 200px; padding: 0.5rem;">
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Pickup</th>
+                                    <th>Return</th>
+                                    <th>Amount</th>
+                                    <th>Advance</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-bookings-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Booking Requests Section -->
+                <div id="section-booking-requests" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Booking Requests</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Pickup</th>
+                                    <th>Return</th>
+                                    <th>Total</th>
+                                    <th>Advance</th>
+                                    <th>Payment Proof</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booking-requests-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Returns Section -->
+                <div id="section-returns" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Pending Returns</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Pickup Date</th>
+                                    <th>Expected Return</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="returns-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cancelled Bookings Section -->
+                <div id="section-cancelled" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Cancelled Bookings</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Pickup Date</th>
+                                    <th>Return Date</th>
+                                    <th>Advance Paid</th>
+                                    <th>Cancellation Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cancelled-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="section-users" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>All Users</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Damage Bills Section -->
+                <div id="section-damage-bills" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Damage Bills</h3>
+                            <button class="btn btn-primary" onclick="showDamageBillForm()">
+                                <i class="fas fa-plus"></i> Generate New Bill
+                            </button>
+                        </div>
+                        <div id="damage-bills-list">
+                            <div class="loading"><div class="spinner"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Messages Section -->
+                <div id="section-contact-messages" class="section-content">
+                    <div class="data-card">
+                        <div class="data-card-header">
+                            <h3>Contact Messages</h3>
+                        </div>
+                        <div id="contact-messages-list">
+                            <div class="loading"><div class="spinner"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Vehicle Images Modal -->
+    <div id="vehicle-images-modal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Manage Vehicle Images</h3>
+                <button class="modal-close" onclick="closeVehicleImagesModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="vehicle-images-container">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
+                    <h4 style="margin-bottom: 0.5rem;">Upload New Image</h4>
+                    <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <input type="file" id="new-image-file" class="form-input" accept="image/*" style="padding: 0.5rem;">
+                            <small style="color: var(--gray-600); font-size: 0.75rem;">Max 5MB. Supported: JPG, PNG, GIF, WebP</small>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; padding-top: 0.5rem;">
+                            <input type="checkbox" id="new-image-primary"> Set as primary
+                        </label>
+                        <button class="btn btn-primary" onclick="uploadVehicleImage()" style="margin-top: 0;">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+</body>
+
+</html>
